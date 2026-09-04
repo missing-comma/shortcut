@@ -206,3 +206,25 @@ fn show_prints_valid_sorted_by_path_and_errors_at_end() {
     assert!(stdout.contains("ikigai"));
     assert!(stdout.contains("ppc"));
 }
+
+#[test]
+fn setup_jp_zsh_generates_helper_template() {
+    let temp = tempdir().expect("tempdir");
+    let home = temp.path().join("home");
+    fs::create_dir_all(&home).expect("home");
+    let aliases = home.join("Projects").join("shortcut").join("aliases.jsonc");
+    fs::create_dir_all(aliases.parent().expect("parent")).expect("aliases parent");
+
+    Command::cargo_bin("shortcut")
+        .expect("binary")
+        .env("HOME", home.to_str().expect("utf8"))
+        .args(["--aliases-file", aliases.to_str().expect("utf8"), "setup-jp-zsh"])
+        .assert()
+        .success();
+
+    let script = home.join(".shortcut_jp_alias.zsh");
+    let content = fs::read_to_string(&script).expect("script content");
+    assert!(content.contains("export SHORTCUT_ALIASES_FILE=\"$HOME/Projects/shortcut/aliases.jsonc\""));
+    assert!(content.contains("jp() {"));
+    assert!(content.contains("compdef _jp_shortcut jp"));
+}

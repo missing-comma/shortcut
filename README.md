@@ -12,6 +12,7 @@
 - `shortcut op <command> <alias>`: runs `<command> <resolved_path>`.
 - `shortcut help`: shows command help.
 - `shortcut completion <zsh|powershell>`: prints completion script.
+- `shortcut setup-jp-zsh`: generates `~/.shortcut_jp_alias.zsh` with a local `jp` helper + completion.
 
 ## Path validation behavior
 
@@ -80,9 +81,20 @@ cargo test
 ### zsh
 
 ```bash
-jp() {
-  cd "$(shortcut jp "$1")"
-}
+shortcut setup-jp-zsh
+echo 'source ~/.shortcut_jp_alias.zsh' >> ~/.zshrc
+source ~/.zshrc
+```
+
+This creates `~/.shortcut_jp_alias.zsh` using a portable template that exports
+`SHORTCUT_ALIASES_FILE` and defines:
+- a `jp` function (`cd "$(shortcut jp "$1")"`)
+- alias completion for `jp`
+
+You can also choose a custom output path:
+
+```bash
+shortcut setup-jp-zsh --output ~/.my_jp_alias.zsh
 ```
 
 ### PowerShell

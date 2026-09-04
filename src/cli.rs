@@ -36,6 +36,12 @@ pub enum Commands {
     },
     /// Print shell completion script
     Completion { shell: Shell },
+    /// Generate local zsh jp alias helper file
+    SetupJpZsh {
+        /// Output file path for the zsh helper script
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
     /// Show help
     Help,
     #[command(name = "__complete-aliases", hide = true)]
